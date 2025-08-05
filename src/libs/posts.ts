@@ -27,9 +27,10 @@ export function getSortedPostsData() {
     const matterResult = matter(fileContents);
 
     // 必要なデータ（slugとFrontmatter）をオブジェクトとして返す
+    const { slug: _ignored, ...postData } = matterResult.data as PostProps;
     return {
       slug,
-      ...(matterResult.data as PostProps),
+      ...postData,
     };
   });
 
@@ -54,6 +55,9 @@ export function getAllPostSlugs() {
 // 特定のslugに基づいて、記事の本文を含む完全なデータを取得する関数
 export async function getPostData(slug: string) {
   const fullPath = path.join(postsDirectory, `${slug}.md`);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Post file not found: ${fullPath}`);
+  }
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
   // Frontmatterを解析
